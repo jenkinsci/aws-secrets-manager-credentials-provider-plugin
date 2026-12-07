@@ -66,4 +66,40 @@ public class FolderTagsTest {
 
         assertThat(s.getFolderPaths()).containsExactly("engineering/backend");
     }
+
+    @Test
+    public void shouldIgnoreExcludeTags() {
+        final FolderScope s = scope(
+                FOLDER, "engineering/backend",
+                FOLDER + ":exclude", "ops",
+                FOLDER + ":exclude:1", "qa",
+                FOLDER + ":exclude:ops:2", "ops");
+
+        assertThat(s.getFolderPaths()).containsExactly("engineering/backend");
+    }
+
+    @Test
+    public void shouldKeepIncludeTagsNextToExcludeTags() {
+        final FolderScope s = scope(
+                FOLDER, "engineering/backend",
+                FOLDER + ":2", "engineering/frontend",
+                FOLDER + ":exclude:1", "ops");
+
+        assertThat(s.getFolderPaths()).containsExactlyInAnyOrder("engineering/backend", "engineering/frontend");
+    }
+
+    @Test
+    public void shouldStayGlobalWithExcludeTagsOnly() {
+        assertThat(scope(FOLDER + ":exclude:1", "ops").isGlobal()).isTrue();
+        assertThat(scope(FOLDER + ":exclude", "ops").isGlobal()).isTrue();
+    }
+
+    @Test
+    public void shouldNotReserveSuffixesThatOnlyStartWithExclude() {
+        final FolderScope s = scope(
+                FOLDER + ":excluded", "engineering/backend",
+                FOLDER + ":exclude2", "qa");
+
+        assertThat(s.getFolderPaths()).containsExactlyInAnyOrder("engineering/backend", "qa");
+    }
 }

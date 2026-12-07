@@ -86,6 +86,9 @@ public abstract class CredentialsFactory {
      * {@code jenkins:credentials:folder:backend}. The suffix is only there to make the keys unique. Several tags hold
      * several folders without a delimiter inside a value, because AWS does not allow a comma in a tag value.
      *
+     * <p>The suffix {@code exclude} is reserved: the key {@code jenkins:credentials:folder:exclude} and keys starting
+     * with {@code jenkins:credentials:folder:exclude:} are not folders to include, so they are ignored here.
+     *
      * @param tags the secret's AWS tags
      * @return the folder scope, or the global scope if the secret has no folder tag
      */
@@ -97,11 +100,22 @@ public abstract class CredentialsFactory {
         }
         tags.entrySet().stream()
                 .filter(e -> e.getKey().startsWith(Tags.folder + ":"))
+                .filter(e -> !isReservedExcludeKey(e.getKey()))
                 .sorted(Map.Entry.comparingByKey())
                 .map(Map.Entry::getValue)
                 .forEach(values::add);
 
         return values.isEmpty() ? FolderScope.global() : FolderScope.parse(String.join(",", values));
+    }
+
+    /**
+     * Tells whether a key belongs to the reserved {@code exclude} suffix of the folder tag, that is
+     * {@code jenkins:credentials:folder:exclude} or {@code jenkins:credentials:folder:exclude:...}. A key that only
+     * starts with the same letters, such as {@code jenkins:credentials:folder:excluded}, is not reserved.
+     */
+    private static boolean isReservedExcludeKey(String key) {
+        final String exclude = Tags.folder + ":exclude";
+        return key.equals(exclude) || key.startsWith(exclude + ":");
     }
 
     private static class SecretBytesSupplier extends RealSecretsManager implements Supplier<SecretBytes> {

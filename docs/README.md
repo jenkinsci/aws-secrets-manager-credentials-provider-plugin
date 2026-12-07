@@ -422,6 +422,8 @@ aws secretsmanager create-secret \
 
 The base tag is optional (a secret with only `jenkins:credentials:folder:2` is still scoped), but keep it: an older version of the plugin ignores the additional tags, and a secret that has only additional tags would be global there.
 
+The suffix `exclude` is reserved. The tag `jenkins:credentials:folder:exclude` and tags starting with `jenkins:credentials:folder:exclude:` do not add a folder to the scope, so do not use them to list folders.
+
 Each tag holds one path, so the paths stay within the length limit of a tag value, and no delimiter is needed. This matters on AWS: Secrets Manager does not allow a comma in a tag value, so a comma-separated list such as `engineering/backend,engineering/frontend` is rejected when the tag is written. The plugin still reads a comma-separated list in a folder tag, which is useful for tag stores that accept it.
 
 ### Global Credentials
