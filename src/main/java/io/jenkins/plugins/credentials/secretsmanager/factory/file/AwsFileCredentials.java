@@ -1,6 +1,7 @@
 package io.jenkins.plugins.credentials.secretsmanager.factory.file;
 
 import com.cloudbees.plugins.credentials.CredentialsProvider;
+import com.cloudbees.plugins.credentials.CredentialsScope;
 import com.cloudbees.plugins.credentials.SecretBytes;
 import com.cloudbees.plugins.credentials.impl.BaseStandardCredentials;
 import hudson.Extension;
@@ -21,8 +22,8 @@ public class AwsFileCredentials extends BaseStandardCredentials implements FileC
     @Nonnull
     private final Supplier<SecretBytes> content;
 
-    public AwsFileCredentials(String id, String description, String fileName, Supplier<SecretBytes> content) {
-        super(id, description);
+    public AwsFileCredentials(CredentialsScope scope, String id, String description, String fileName, Supplier<SecretBytes> content) {
+        super(scope, id, description);
         this.fileName = fileName;
         this.content = content;
     }

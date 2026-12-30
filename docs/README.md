@@ -483,6 +483,25 @@ aws secretsmanager create-secret \
 - **Principle of least privilege**: Use folder scoping to reduce the blast radius of credential leaks by ensuring credentials are only accessible where needed.
 - **IAM permissions unchanged**: Folder scoping is a Jenkins-side authorization mechanism. Jenkins still needs IAM permissions (`secretsmanager:ListSecrets` and `secretsmanager:GetSecretValue`) to access all secrets. The folder tag controls visibility within Jenkins, not AWS access.
 
+## System Scope
+
+By default every job can use every credential (within its folder scope). To keep a credential for Jenkins itself, for example an SSH key that is only used to connect to agents, add the tag `jenkins:credentials:scope` = `system`. Jobs cannot look it up, the same as a credential with the System scope in the built-in store.
+
+```bash
+aws secretsmanager create-secret \
+  --name 'agent-ssh-key' \
+  --secret-string 'file://id_rsa' \
+  --tags \
+    'Key=jenkins:credentials:type,Value=sshUserPrivateKey' \
+    'Key=jenkins:credentials:username,Value=jenkins' \
+    'Key=jenkins:credentials:scope,Value=system' \
+  --description 'SSH key for the agents'
+```
+
+- The other value is `global`, which is the same as no tag. A secret with any other value is ignored, with a warning in the log.
+- Do not combine it with a folder tag. Jenkins itself is not in a folder, so nothing could use the credential.
+- Older versions of the plugin ignore this tag. After a downgrade, every job can use the credential.
+
 ## Configuration
 
 The plugin has a couple of **optional** settings to fine-tune its behavior. **In most installations you do not need to change these settings.** If you need to change the configuration, you can use the Web UI or CasC.

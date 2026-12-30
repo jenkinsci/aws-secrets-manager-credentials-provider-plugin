@@ -1,6 +1,7 @@
 package io.jenkins.plugins.credentials.secretsmanager.factory.string;
 
 import com.cloudbees.plugins.credentials.CredentialsProvider;
+import com.cloudbees.plugins.credentials.CredentialsScope;
 import com.cloudbees.plugins.credentials.impl.BaseStandardCredentials;
 import hudson.Extension;
 import hudson.util.Secret;
@@ -15,8 +16,8 @@ public class AwsStringCredentials extends BaseStandardCredentials implements Str
 
     private final Supplier<Secret> value;
 
-    public AwsStringCredentials(String id, String description, Supplier<Secret> value) {
-        super(id, description);
+    public AwsStringCredentials(CredentialsScope scope, String id, String description, Supplier<Secret> value) {
+        super(scope, id, description);
         this.value = value;
     }
 

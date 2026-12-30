@@ -2,8 +2,10 @@ package io.jenkins.plugins.credentials.secretsmanager;
 
 import com.cloudbees.plugins.credentials.Credentials;
 import com.cloudbees.plugins.credentials.CredentialsProvider;
+import com.cloudbees.plugins.credentials.CredentialsScope;
 import com.cloudbees.plugins.credentials.CredentialsStore;
 import com.cloudbees.plugins.credentials.common.StandardCredentials;
+import com.cloudbees.plugins.credentials.domains.DomainRequirement;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import hudson.Extension;
 import hudson.model.Item;
@@ -80,6 +82,8 @@ public class AwsCredentialsProvider extends CredentialsProvider {
                         }
                         return cred;
                     })
+                    // Only Jenkins itself can use credentials with the System scope
+                    .filter(c -> itemGroup == Jenkins.get() || c.getScope() != CredentialsScope.SYSTEM)
                     .filter(c -> type.isAssignableFrom(c.getClass()))
                     // cast to keep generics happy even though we are assignable
                     .map(type::cast)
@@ -87,6 +91,21 @@ public class AwsCredentialsProvider extends CredentialsProvider {
         }
 
         return Collections.emptyList();
+    }
+
+    /**
+     * Lookups for a job. The default implementation looks in the parent of the job. For a job at the top level that is
+     * Jenkins itself, so such a job would also get the credentials with the System scope.
+     */
+    @Override
+    @NonNull
+    public <C extends Credentials> List<C> getCredentialsInItem(@NonNull Class<C> type,
+                                                                @NonNull Item item,
+                                                                org.springframework.security.core.Authentication authentication,
+                                                                @NonNull List<DomainRequirement> domainRequirements) {
+        return super.getCredentialsInItem(type, item, authentication, domainRequirements).stream()
+                .filter(c -> c.getScope() != CredentialsScope.SYSTEM)
+                .collect(Collectors.toList());
     }
 
     @Override

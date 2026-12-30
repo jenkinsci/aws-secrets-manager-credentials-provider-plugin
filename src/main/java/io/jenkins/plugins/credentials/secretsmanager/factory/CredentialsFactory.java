@@ -2,6 +2,7 @@ package io.jenkins.plugins.credentials.secretsmanager.factory;
 
 import software.amazon.awssdk.services.secretsmanager.SecretsManagerClient;
 import software.amazon.awssdk.services.secretsmanager.model.GetSecretValueRequest;
+import com.cloudbees.plugins.credentials.CredentialsScope;
 import com.cloudbees.plugins.credentials.CredentialsUnavailableException;
 import com.cloudbees.plugins.credentials.SecretBytes;
 import com.cloudbees.plugins.credentials.common.StandardCredentials;
@@ -23,9 +24,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 public abstract class CredentialsFactory {
+
+    private static final Logger LOG = Logger.getLogger(CredentialsFactory.class.getName());
 
     private CredentialsFactory() {
 
@@ -47,26 +51,41 @@ public abstract class CredentialsFactory {
         final String appId = tags.getOrDefault(Tags.appid, "");
         final String apiUri = tags.get(Tags.apiuri); // null if not present
 
+        final CredentialsScope scope;
+        switch (tags.getOrDefault(Tags.scope, "global")) {
+            case "global":
+                scope = CredentialsScope.GLOBAL;
+                break;
+            case "system":
+                scope = CredentialsScope.SYSTEM;
+                break;
+            default:
+                // Skip the secret, so that a typo hides the credential instead of exposing it to every job
+                LOG.log(Level.WARNING, "Ignoring secret {0}: unknown value of tag {1}: {2}",
+                        new Object[]{name, Tags.scope, tags.get(Tags.scope)});
+                return Optional.empty();
+        }
+
         // Create the base credential based on type
         Optional<StandardCredentials> baseCredential;
         switch (type) {
             case Type.string:
-                baseCredential = Optional.of(new AwsStringCredentials(name, description, new SecretSupplier(client, arn)));
+                baseCredential = Optional.of(new AwsStringCredentials(scope, name, description, new SecretSupplier(client, arn)));
                 break;
             case Type.usernamePassword:
-                baseCredential = Optional.of(new AwsUsernamePasswordCredentials(name, description, new SecretSupplier(client, arn), username));
+                baseCredential = Optional.of(new AwsUsernamePasswordCredentials(scope, name, description, new SecretSupplier(client, arn), username));
                 break;
             case Type.sshUserPrivateKey:
-                baseCredential = Optional.of(new AwsSshUserPrivateKey(name, description, new StringSupplier(client, arn), username));
+                baseCredential = Optional.of(new AwsSshUserPrivateKey(scope, name, description, new StringSupplier(client, arn), username));
                 break;
             case Type.certificate:
-                baseCredential = Optional.of(new AwsCertificateCredentials(name, description, new SecretBytesSupplier(client, arn)));
+                baseCredential = Optional.of(new AwsCertificateCredentials(scope, name, description, new SecretBytesSupplier(client, arn)));
                 break;
             case Type.file:
-                baseCredential = Optional.of(new AwsFileCredentials(name, description, filename, new SecretBytesSupplier(client, arn)));
+                baseCredential = Optional.of(new AwsFileCredentials(scope, name, description, filename, new SecretBytesSupplier(client, arn)));
                 break;
             case Type.githubApp:
-                baseCredential = GitHubAppCredentialsFactory.create(name, description, appId, apiUri, new SecretSupplier(client, arn));
+                baseCredential = GitHubAppCredentialsFactory.create(scope, name, description, appId, apiUri, new SecretSupplier(client, arn));
                 break;
             default:
                 return Optional.empty();

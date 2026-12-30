@@ -8,6 +8,7 @@ public abstract class Tags {
 
     public static final String filename = namespace + "filename";
     public static final String folder = namespace + "folder";
+    public static final String scope = namespace + "scope";
     public static final String type = namespace + "type";
     public static final String username = namespace + "username";
     public static final String apiuri = namespace + "apiuri";

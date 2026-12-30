@@ -1,6 +1,7 @@
 package io.jenkins.plugins.credentials.secretsmanager.factory.certificate;
 
 import com.cloudbees.plugins.credentials.CredentialsProvider;
+import com.cloudbees.plugins.credentials.CredentialsScope;
 import com.cloudbees.plugins.credentials.CredentialsUnavailableException;
 import com.cloudbees.plugins.credentials.SecretBytes;
 import com.cloudbees.plugins.credentials.common.StandardCertificateCredentials;
@@ -27,8 +28,8 @@ public class AwsCertificateCredentials extends BaseStandardCredentials implement
     private static final char[] NO_PASSWORD = {};
     private static final Secret NO_SECRET = Secret.fromString("");
 
-    public AwsCertificateCredentials(String id, String description, Supplier<SecretBytes> keyStore) {
-        super(id, description);
+    public AwsCertificateCredentials(CredentialsScope scope, String id, String description, Supplier<SecretBytes> keyStore) {
+        super(scope, id, description);
         this.keyStore = keyStore;
     }
 
