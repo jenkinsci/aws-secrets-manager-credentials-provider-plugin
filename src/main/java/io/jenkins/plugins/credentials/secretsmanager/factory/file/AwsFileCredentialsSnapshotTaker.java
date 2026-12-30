@@ -16,7 +16,7 @@ public class AwsFileCredentialsSnapshotTaker extends CredentialsSnapshotTaker<Aw
     @Override
     public AwsFileCredentials snapshot(AwsFileCredentials credential) {
         final SecretBytes content = credential.getContentBytes();
-        return new AwsFileCredentials(credential.getId(), credential.getDescription(), credential.getFileName(), new SecretBytesSnapshot(content));
+        return new AwsFileCredentials(credential.getScope(), credential.getId(), credential.getDescription(), credential.getFileName(), new SecretBytesSnapshot(content));
     }
 
     private static class SecretBytesSnapshot extends Snapshot<SecretBytes> {

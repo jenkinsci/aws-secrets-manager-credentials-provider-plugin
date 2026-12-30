@@ -15,7 +15,7 @@ public class AwsStringCredentialsSnapshotTaker extends CredentialsSnapshotTaker<
 
     @Override
     public AwsStringCredentials snapshot(AwsStringCredentials credential) {
-        return new AwsStringCredentials(credential.getId(), credential.getDescription(), new SecretSnapshot(credential.getSecret()));
+        return new AwsStringCredentials(credential.getScope(), credential.getId(), credential.getDescription(), new SecretSnapshot(credential.getSecret()));
     }
 
     private static class SecretSnapshot extends Snapshot<Secret> {

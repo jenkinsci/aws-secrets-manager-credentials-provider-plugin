@@ -2,6 +2,7 @@ package io.jenkins.plugins.credentials.secretsmanager.factory.ssh_user_private_k
 
 import com.cloudbees.jenkins.plugins.sshcredentials.SSHUserPrivateKey;
 import com.cloudbees.plugins.credentials.CredentialsProvider;
+import com.cloudbees.plugins.credentials.CredentialsScope;
 import com.cloudbees.plugins.credentials.impl.BaseStandardCredentials;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import hudson.Extension;
@@ -20,8 +21,8 @@ public class AwsSshUserPrivateKey extends BaseStandardCredentials implements SSH
     private final Supplier<String> privateKey;
     private final String username;
 
-    public AwsSshUserPrivateKey(String id, String description, Supplier<String> privateKey, String username) {
-        super(id, description);
+    public AwsSshUserPrivateKey(CredentialsScope scope, String id, String description, Supplier<String> privateKey, String username) {
+        super(scope, id, description);
         this.privateKey = privateKey;
         this.username = username;
     }

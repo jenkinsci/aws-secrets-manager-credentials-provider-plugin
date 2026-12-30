@@ -24,9 +24,9 @@ public class AwsGitHubAppCredentials extends GitHubAppCredentials {
 
     private final Supplier<Secret> privateKey;
 
-    public AwsGitHubAppCredentials(String id, String description, String appId, @CheckForNull String apiUri, Supplier<Secret> privateKey) {
+    public AwsGitHubAppCredentials(CredentialsScope scope, String id, String description, String appId, @CheckForNull String apiUri, Supplier<Secret> privateKey) {
         // The superclass field is never read: GitHubAppCredentials always goes through getPrivateKey()
-        super(CredentialsScope.GLOBAL, id, description, appId, Secret.fromString(""));
+        super(scope, id, description, appId, Secret.fromString(""));
         setApiUri(apiUri);
         this.privateKey = privateKey;
     }

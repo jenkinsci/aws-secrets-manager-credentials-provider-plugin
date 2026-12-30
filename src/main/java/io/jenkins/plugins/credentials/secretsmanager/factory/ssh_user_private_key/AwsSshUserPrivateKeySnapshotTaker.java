@@ -14,7 +14,7 @@ public class AwsSshUserPrivateKeySnapshotTaker extends CredentialsSnapshotTaker<
 
     @Override
     public AwsSshUserPrivateKey snapshot(AwsSshUserPrivateKey credential) {
-        return new AwsSshUserPrivateKey(credential.getId(), credential.getDescription(), new StringSnapshot(credential.getPrivateKey()), credential.getUsername());
+        return new AwsSshUserPrivateKey(credential.getScope(), credential.getId(), credential.getDescription(), new StringSnapshot(credential.getPrivateKey()), credential.getUsername());
     }
 
     private static class StringSnapshot extends Snapshot<String> {

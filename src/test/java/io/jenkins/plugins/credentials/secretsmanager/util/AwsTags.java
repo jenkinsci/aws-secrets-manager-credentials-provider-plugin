@@ -27,6 +27,10 @@ public abstract class AwsTags {
         return AwsTags.tag(Tags.folder, folder);
     }
 
+    public static Tag scope(String scope) {
+        return AwsTags.tag(Tags.scope, scope);
+    }
+
     public static Tag username(String username) {
         return AwsTags.tag(Tags.username, username);
     }

@@ -1,6 +1,7 @@
 package io.jenkins.plugins.credentials.secretsmanager.factory.username_password;
 
 import com.cloudbees.plugins.credentials.CredentialsProvider;
+import com.cloudbees.plugins.credentials.CredentialsScope;
 import com.cloudbees.plugins.credentials.common.StandardUsernamePasswordCredentials;
 import com.cloudbees.plugins.credentials.impl.BaseStandardCredentials;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -17,8 +18,8 @@ public class AwsUsernamePasswordCredentials extends BaseStandardCredentials impl
     private final Supplier<Secret> password;
     private final String username;
 
-    public AwsUsernamePasswordCredentials(String id, String description, Supplier<Secret> password, String username) {
-        super(id, description);
+    public AwsUsernamePasswordCredentials(CredentialsScope scope, String id, String description, Supplier<Secret> password, String username) {
+        super(scope, id, description);
         this.password = password;
         this.username = username;
     }
